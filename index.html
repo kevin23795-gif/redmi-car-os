@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111d"><link rel="manifest" href="./manifest.webmanifest"><title>REDMI CAR OS V1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#101f30;--line:#294057;--cyan:#65d8ff;--muted:#9bb0c4;--orange:#ffb45c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 10%,#18344a 0,#07111d 52%);font-family:system-ui,"Noto Sans TC",sans-serif;color:#f4f8fc;height:100dvh;overflow:hidden}
+header{height:8vh;min-height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 3vw;border-bottom:1px solid #20364a;font-size:clamp(12px,2vw,18px);letter-spacing:.08em}
+main{height:84vh;padding:2vh 2vw;display:grid;grid-template-columns: minmax(0, .82fr) minmax(0,1.35fr);gap:2vw}
+.left{display:grid;grid-template-rows:1fr 1fr;gap:2vh;min-height:0}.panel{background:linear-gradient(145deg,#14283b,#0c1928);border:1px solid var(--line);border-radius:20px;padding:2vh 2vw;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;box-shadow:0 12px 35px #0005}
+.label{font-size:clamp(12px,1.8vw,18px);color:var(--muted);letter-spacing:.12em}.speed{font-size:clamp(58px,13vw,150px);font-weight:750;line-height:1;color:white;font-variant-numeric:tabular-nums}.unit{color:var(--cyan);font-size:clamp(14px,2vw,22px)}
+.shield{background:linear-gradient(145deg,#3a2b1c,#1c1b1b);border-color:#70502e}.shield .label{color:#ffd19a}.shieldstate{font-size:clamp(20px,3vw,34px);font-weight:700;margin:10px 0;color:#fff}
+.right{min-height:0;display:flex;flex-direction:column;gap:1.5vh}.media{flex:1;min-height:0;background:#101820;border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:16px}
+.media .tv{font-size:clamp(40px,8vw,90px)}.media h2{font-size:clamp(22px,4vw,42px);margin:0}.media p{color:var(--muted);font-size:clamp(12px,1.7vw,17px);max-width:30em}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.btn{border:1px solid #38536d;background:#172b40;color:#f5f9ff;border-radius:14px;padding:14px 8px;font-size:clamp(13px,1.8vw,18px);font-weight:650}
+.btn:active{transform:scale(.98);background:#244665}.note{font-size:11px;color:#90a5b9;text-align:center;padding:0 12px 1vh}
+@media(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:38% 62%;height:84vh}.left{grid-template-columns:1fr 1fr;grid-template-rows:1fr}.speed{font-size:18vw}.right{min-height:0}.actions{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><strong>REDMI CAR OS <span style="color:var(--cyan)">V1.0</span></strong><span id="clock">--:--</span></header>
+<main>
+<section class="left">
+ <div class="panel"><div class="label">GPS SPEED</div><div class="speed" id="speed">--</div><div class="unit">km/h</div><div class="label" id="gps">等待 GPS 定位</div></div>
+ <div class="panel shield"><div class="label">神盾測速</div><div class="shieldstate">背景警示</div><div class="label">請由下方按鈕啟動原版 APP</div></div>
+</section>
+<section class="right">
+ <div class="media"><div class="tv">▣</div><h2>LiTV 影音</h2><p>此區為車機主畫面。啟動 LiTV 後，需由 Android 系統或相容的視窗工具管理實際播放視窗。本網頁無法直接嵌入其他 APP 畫面。</p><button class="btn" onclick="launch('litv')">開啟 LiTV</button></div>
+ <div class="actions">
+  <button class="btn" onclick="launch('shield')">神盾 APP 設定</button>
+  <button class="btn" onclick="startGPS()">啟動 GPS</button>
+  <button class="btn" onclick="toggleFull()">全螢幕</button>
+ </div>
+</section>
+</main>
+<div class="note">停車時操作影音。行駛時請勿觀看或操作螢幕；GPS 速度僅供參考。</div>
+<script>
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleString('zh-TW',{hour:'2-digit',minute:'2-digit',month:'2-digit',day:'2-digit',weekday:'short'});}
+tick();setInterval(tick,1000);
+function launch(which){
+ const urls={litv:'https://www.litv.tv/',shield:'https://play.google.com/store/search?q=%E7%A5%9E%E7%9B%BE%E6%B8%AC%E9%80%9F&c=apps'};
+ if(which==='shield'){alert('目前尚未取得你平板上神盾 APP 的套件名稱，因此暫時開啟商店搜尋。取得套件名稱後可改為直接啟動原版 APP。');}
+ location.href=urls[which];
+}
+let watch=null;
+function startGPS(){
+ if(!navigator.geolocation){document.getElementById('gps').textContent='此瀏覽器不支援 GPS';return;}
+ document.getElementById('gps').textContent='正在取得定位…';
+ watch=navigator.geolocation.watchPosition(p=>{
+  const v=p.coords.speed;
+  document.getElementById('speed').textContent=v==null?'--':Math.round(v*3.6);
+  document.getElementById('gps').textContent='GPS 定位正常 · 精度約 '+Math.round(p.coords.accuracy)+' m';
+ },e=>{document.getElementById('gps').textContent='定位失敗：請允許位置權限';},{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+}
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
